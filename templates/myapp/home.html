@@ -1,0 +1,92 @@
+{% extends 'myapp/base.html' %}
+{% load static %}
+{% block title %}ShopEase – All Products{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Welcome to ShopEase</h1>
+    <p>Browse our collection of products. Add products via the Admin Panel.</p>
+    <a href="/admin/myapp/product/add/" class="btn-primary">+ Add Product (Admin)</a>
+  </div>
+</section>
+
+<!-- Filters -->
+<section class="filters-bar">
+  <div class="container">
+    <div class="filter-scroll">
+      <a href="{% url 'myapp:home' %}{% if request.GET.q %}?q={{ request.GET.q }}{% endif %}"
+         class="filter-chip {% if not selected_cat %}active{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="?category={{ cat.slug }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+         class="filter-chip {% if selected_cat == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Products -->
+<section class="products-section">
+  <div class="container">
+
+    <div class="results-header">
+      <h2>
+        {% if query %}Results for "{{ query }}"{% elif selected_cat %}{{ selected_cat|title }}{% else %}All Products{% endif %}
+      </h2>
+      <span class="count">{{ products.count }} product{{ products.count|pluralize }}</span>
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+      {% for product in products %}
+      <a href="{% url 'myapp:product_detail' product.slug %}" class="product-card">
+        <div class="card-img">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% else %}
+            <div class="no-img">📦</div>
+          {% endif %}
+          {% if product.is_on_sale %}
+            <span class="badge-sale">-{{ product.sale_percentage }}%</span>
+          {% endif %}
+          {% if product.is_featured %}
+            <span class="badge-feat">⭐</span>
+          {% endif %}
+          {% if product.stock == 0 %}
+            <div class="oos-overlay">Out of Stock</div>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <p class="card-cat">{{ product.category.name }}</p>
+          <h3 class="card-name">{{ product.name }}</h3>
+          <div class="card-price">
+            {% if product.is_on_sale %}
+              <span class="p-sale">₹{{ product.discount_price }}</span>
+              <span class="p-orig">₹{{ product.price }}</span>
+            {% else %}
+              <span class="p-main">₹{{ product.price }}</span>
+            {% endif %}
+          </div>
+          <p class="card-stock {% if product.stock == 0 %}oos{% endif %}">
+            {% if product.stock > 0 %}✅ In Stock ({{ product.stock }}){% else %}❌ Out of Stock{% endif %}
+          </p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h2>No products found</h2>
+      <p>{% if query %}Try a different search term.{% else %}Add your first product from the admin panel.{% endif %}</p>
+      <a href="/admin/myapp/product/add/" class="btn-primary">+ Add Product</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

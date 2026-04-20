@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ShopEase{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="{% url 'myapp:home' %}" class="logo">🛍️ ShopEase</a>
+    <form class="search-form" action="{% url 'myapp:home' %}" method="get">
+      {% if request.GET.category %}
+      <input type="hidden" name="category" value="{{ request.GET.category }}">
+      {% endif %}
+      <input type="text" name="q" placeholder="Search products…" value="{{ request.GET.q }}">
+      <button type="submit">🔍</button>
+    </form>
+    <a href="/admin/myapp/product/add/" class="admin-btn">⚙️ Admin Panel</a>
+  </div>
+</nav>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <p>© 2025 ShopEase &mdash; Built with Django</p>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends 'myapp/base.html' %}
+{% block title %}Products - ShopEase{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="page-header">
+      <h1>{% if selected_category %}{{ selected_category.name }}{% elif query %}Results for "{{ query }}"{% else %}All Products{% endif %}</h1>
+      <p>{{ products.count }} product{{ products.count|pluralize }} found</p>
+    </div>
+    <div class="shop-layout">
+      <aside class="sidebar">
+        <h3>Categories</h3>
+        <ul class="category-filter">
+          <li><a href="{% url 'myapp:product_list' %}" class="{% if not selected_category %}active{% endif %}">All Products <span class="count">{{ categories|length }}</span></a></li>
+          {% for cat in categories %}
+          <li><a href="?category={{ cat.slug }}" class="{% if selected_category.slug == cat.slug %}active{% endif %}">{{ cat.name }} <span class="count">{{ cat.products.count }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </aside>
+      <div class="product-area">
+        {% if products %}
+        <div class="product-grid">
+          {% for product in products %}{% include 'myapp/partials/product_card.html' %}{% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><div class="empty-icon">🔍</div><h2>No Products Found</h2><p>Try a different search or category.</p><a href="{% url 'myapp:product_list' %}" class="btn-secondary">View All</a></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
